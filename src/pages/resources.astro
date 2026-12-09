@@ -1,0 +1,52 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import S from "../data/settings.json";
+
+const items = (await getCollection("resources")).sort((a, b) => a.data.order - b.data.order);
+const kinds = [...new Set(items.map((r) => r.data.kind))];
+const req = (t: string) => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(`Hi Kalakar Frames! I'm a photographer/creator and I'd like access to: ${t}. My Instagram: `)}`;
+---
+<Base title="For photographers" description="Free LUTs, presets, raw footage packs and shooting guides from Kalakar Frames for photographers and creators. Download or request access.">
+  <section class="wrap page-hero">
+    <p class="eyebrow" data-reveal>For photographers & creators</p>
+    <h1 class="split">Our LUTs, presets and <span class="accent">raw files.</span></h1>
+    <p class="lead" data-reveal>Practise grading on real footage, try our looks, or learn how a shoot was planned. Some packs are free downloads; for the rest, request access and we share a private link.</p>
+    <div class="filters" data-filters="#res-grid" data-reveal>
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      {kinds.map((k) => <button class="chip" data-f={k} aria-pressed="false">{k}</button>)}
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="res-grid" id="res-grid">
+      {items.map((r, i) => (
+        <article class="card res" data-cat={r.data.kind} data-reveal data-delay={`${(i % 3) * 0.08}s`}>
+          {r.data.cover && <div class="res__media"><Image src={r.data.cover} alt="" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 33vw" /></div>}
+          <div class="res__body">
+            <div class="res__tags"><span class="tag">{r.data.kind}</span>{r.data.size && <span class="tag">{r.data.size}</span>}<span class={`tag ${r.data.access === "free" ? "tag--free" : ""}`}>{r.data.access === "free" ? "Free" : "On request"}</span></div>
+            <h2>{r.data.title}</h2>
+            <p>{r.data.summary}</p>
+            {r.data.access === "free" && r.data.link
+              ? <a class="btn btn--sun" href={r.data.link} target="_blank" rel="noopener">Download</a>
+              : <a class="btn" href={req(r.data.title)} target="_blank" rel="noopener">Request access</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="terms" data-reveal>Use our files to learn and practise. Please don't resell them or post the raw footage as your own work. Tag @kalakar.frame if you share what you made, we'd love to see it.</p>
+  </section>
+</Base>
+<style>
+  .res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 20px; }
+  .res { padding: 0; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+  .res__media { aspect-ratio: 16 / 10; overflow: hidden; background: var(--sand); }
+  .res__media img { width: 100%; height: 100%; object-fit: cover; }
+  .res__body { padding: 26px; display: grid; gap: 14px; align-content: start; justify-items: start; }
+  .res__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag--free { background: var(--marigold); }
+  .res h2 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); }
+  .res p { color: var(--ink-2); }
+  .res[hidden] { display: none; }
+  .terms { margin-top: 40px; max-width: 70ch; color: var(--ink-2); font-weight: 600; }
+</style>

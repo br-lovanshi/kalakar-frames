@@ -1,0 +1,66 @@
+---
+import { u } from "../lib/url";
+import { Image } from "astro:assets";
+import banner from "../assets/stock/contact.jpg";
+import Base from "../layouts/Base.astro";
+import S from "../data/settings.json";
+const needs = ["Reels for Instagram", "A brand film", "Photography", "Instagram & Google Maps makeover", "Event coverage", "Not sure yet"];
+const jsonld = [{ "@context": "https://schema.org", "@type": "ContactPage", name: "Contact Kalakar Frames", url: new URL(u("/contact"), Astro.site).toString() }];
+---
+<Base title="Contact" description={`Book a free 15-minute call with Kalakar Frames. WhatsApp, call or email. Based in ${S.address}, shooting across ${S.areas}.`} jsonld={jsonld}>
+  <section class="wrap page-hero contact">
+    <div>
+      <p class="eyebrow" data-reveal>Contact</p>
+      <h1 class="split">Let's film your <span class="accent">place.</span></h1>
+      <p class="lead" data-reveal>Tell us about your business. We reply on WhatsApp with ideas for your first reels, usually the same day.</p>
+      <ul class="ways" data-reveal>
+        <li><span>WhatsApp</span><a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noopener">+{S.whatsapp.replace(/^91/, "91 ")}</a></li>
+        <li><span>Call</span><a href={`tel:${S.phone.replace(/\s/g, "")}`}>{S.phone}</a></li>
+        <li><span>Email</span><a href={`mailto:${S.email}`}>{S.email}</a></li>
+        <li><span>Instagram</span><a href={S.instagram} target="_blank" rel="noopener">@kalakar.frame</a></li>
+        <li><span>Studio</span><b>{S.address}</b></li>
+        <li><span>We shoot in</span><b>{S.areas}</b></li>
+      </ul>
+    </div>
+    <form class="card form" data-wa-form={S.whatsapp} data-reveal data-delay="0.2s">
+      <h2>Send us a message</h2>
+      <label>Your name<input name="name" required autocomplete="name" /></label>
+      <label>Business name<input name="business" autocomplete="organization" /></label>
+      <label>What do you need?
+        <select name="need">{needs.map((n) => <option>{n}</option>)}</select>
+      </label>
+      <label>Anything else?<textarea name="message" rows="4" placeholder="Opening date, offer, ideas..."></textarea></label>
+      <button class="btn btn--sun" type="submit">Send on WhatsApp →</button>
+      <p class="hint">This opens WhatsApp with your message ready to send. Nothing is stored on this website.
+        <a data-wa-out hidden target="_blank" rel="noopener">WhatsApp did not open? Tap here.</a></p>
+    </form>
+  </section>
+  <section class="wrap">
+    <figure class="banner" data-scale-in>
+      <Image src={banner} alt="Atal Bridge over the Sabarmati river at sunset, Ahmedabad" widths={[700, 1200, 1800]} sizes="100vw" data-speed="0.8" />
+      <figcaption>From Vastrapur to the riverfront, we come to you. <small>Photo: Unsplash</small></figcaption>
+    </figure>
+  </section>
+</Base>
+<style>
+  .contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(30px, 6vw, 80px); align-items: start; }
+  @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
+  .ways { list-style: none; padding: 0; margin: 40px 0 0; display: grid; gap: 0; }
+  .ways li { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 16px 0; border-top: 1.5px solid var(--line); font-weight: 700; }
+  .ways li:last-child { border-bottom: 1.5px solid var(--line); }
+  .ways span { color: var(--rust); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; padding-top: 3px; }
+  .ways a:hover { color: var(--rust); }
+  .form { display: grid; gap: 16px; }
+  .form h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+  .form label { display: grid; gap: 7px; font-weight: 800; font-size: 0.9rem; }
+  .form input, .form select, .form textarea { font: 600 1rem/1.4 var(--sans); padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--cream); color: var(--ink); min-width: 0; }
+  .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--marigold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--marigold) 25%, transparent); }
+  .hint { font-size: 0.85rem; color: var(--ink-2); }
+  .hint a { display: block; margin-top: 6px; font-weight: 800; color: var(--rust); }
+  .hint a[hidden] { display: none; }
+  .banner { position: relative; margin: 0; overflow: hidden; border-radius: 22px; aspect-ratio: 21 / 9; background: var(--sand); }
+  .banner img { width: 100%; height: 120%; object-fit: cover; }
+  .banner figcaption { position: absolute; left: 20px; bottom: 20px; right: 20px; max-width: 520px; padding: 16px 20px; border-radius: 16px; background: color-mix(in srgb, var(--cream) 88%, transparent); backdrop-filter: blur(8px); font: 800 clamp(1.05rem, 2vw, 1.5rem)/1.2 var(--display); }
+  .banner small { display: block; font: 600 0.72rem/1 var(--sans); margin-top: 8px; color: var(--ink-2); }
+  @media (max-width: 700px) { .banner { aspect-ratio: 4 / 5; } }
+</style>

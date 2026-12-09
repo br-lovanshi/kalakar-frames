@@ -1,0 +1,45 @@
+---
+import { getCollection } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import Base from "../layouts/Base.astro";
+
+const work = await getCollection("work");
+const names = Object.fromEntries(work.map((w) => [w.id, w.data.title]));
+const photos = (await getCollection("photos")).sort((a, b) => (a.data.project === b.data.project ? a.data.order - b.data.order : a.data.project.localeCompare(b.data.project)));
+// interleave projects so the grid mixes colours
+const groups = Object.values(Object.groupBy(photos, (p) => p.data.project)) as (typeof photos)[];
+const mixed = [];
+for (let i = 0; mixed.length < photos.length; i++) groups.forEach((g) => g[i] && mixed.push(g[i]));
+const projects = groups.map((g) => g[0].data.project);
+const full = await Promise.all(mixed.map((p) => getImage({ src: p.data.image, width: 1600, format: "webp", quality: 82 })));
+const jsonld = [{ "@context": "https://schema.org", "@type": "ImageGallery", name: "Kalakar Frames photographs", about: "Food, café, hotel and city photography in Ahmedabad" }];
+---
+<Base title="Photographs" description="Food, café, hotel, event and night-city photography by Kalakar Frames in Ahmedabad. Real places, natural light, colour graded." jsonld={jsonld}>
+  <section class="wrap page-hero">
+    <p class="eyebrow" data-reveal>Photographs</p>
+    <h1 class="split">Frames we <span class="accent">kept.</span></h1>
+    <p class="lead" data-reveal>Stills from our shoots across Ahmedabad: kitchens, cafés, hotels, fun zones and streets after dark.</p>
+    <div class="filters" data-filters="#gallery" data-reveal>
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      {projects.map((p) => <button class="chip" data-f={p} aria-pressed="false">{names[p] || p}</button>)}
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="masonry" id="gallery">
+      {mixed.map((p, i) => (
+        <figure data-cat={p.data.project} data-full={full[i].src} data-alt={p.data.alt} data-cursor="VIEW" data-reveal>
+          <Image src={p.data.image} alt={p.data.alt} widths={[400, 700, 1000]} sizes="(max-width: 700px) 100vw, 33vw" loading={i < 6 ? "eager" : "lazy"} />
+          <figcaption>{p.data.title} · {names[p.data.project] || ""}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <img alt="" />
+    <div class="lightbox__bar">
+      <button data-prev aria-label="Previous photo">←</button>
+      <span class="lightbox__label"></span>
+      <span style="display:flex;gap:10px"><button data-next aria-label="Next photo">→</button><button data-close aria-label="Close">✕</button></span>
+    </div>
+  </div>
+</Base>

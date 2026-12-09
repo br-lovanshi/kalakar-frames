@@ -1,0 +1,48 @@
+---
+import { u } from "../../lib/url";
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+
+const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
+const cats = [...new Set(work.map((w) => w.data.category))];
+const label = { client: "Client project", sample: "Sample shoot", concept: "Concept", personal: "Personal project" } as const;
+---
+<Base title="Work" description="Projects by Kalakar Frames: reels, brand films and photo stories for cafés, restaurants, hotels, fun zones and events in Ahmedabad.">
+  <section class="wrap page-hero">
+    <p class="eyebrow" data-reveal>Work</p>
+    <h1 class="split">Every place has a <span class="accent">story.</span></h1>
+    <p class="lead" data-reveal>Client projects, sample shoots, concepts and the personal films that keep our eye sharp. Each one is labelled honestly.</p>
+    <div class="filters" data-filters="#work-grid" data-reveal>
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      {cats.map((c) => <button class="chip" data-f={c} aria-pressed="false">{c}</button>)}
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="work-grid" id="work-grid">
+      {work.map((w, i) => (
+        <a class="wcard" href={u(`/work/${w.id}`)} data-cat={w.data.category} data-cursor="VIEW" data-reveal data-delay={`${(i % 3) * 0.08}s`}>
+          <div class="wcard__media">
+            <Image src={w.data.cover} alt={`${w.data.title}, ${w.data.location}`} widths={[400, 700, 1000]} sizes="(max-width: 700px) 100vw, 33vw" transition:name={`cover-${w.id}`} />
+          </div>
+          <div class="wcard__text">
+            <span class="tag">{label[w.data.type]}</span>
+            <h2>{w.data.title}</h2>
+            <p>{w.data.category} · {w.data.location}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: clamp(18px, 2.4vw, 30px); }
+  .wcard { display: grid; gap: 16px; }
+  .wcard__media { overflow: hidden; border-radius: 22px; aspect-ratio: 4 / 5; background: var(--sand); }
+  .wcard__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .wcard:hover img { transform: scale(1.06); }
+  .wcard h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin-top: 10px; }
+  .wcard:hover h2 { color: var(--rust); }
+  .wcard p { color: var(--ink-2); font-weight: 700; font-size: 0.92rem; }
+  .wcard[hidden] { display: none; }
+</style>

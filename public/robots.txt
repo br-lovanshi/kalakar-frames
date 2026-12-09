@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /kalakar-frames/admin/
+Sitemap: https://br-lovanshi.github.io/kalakar-frames/sitemap-index.xml

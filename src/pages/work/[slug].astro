@@ -1,0 +1,86 @@
+---
+import { u } from "../../lib/url";
+import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import ReelCard from "../../components/ReelCard.astro";
+import Player from "../../components/Player.astro";
+import S from "../../data/settings.json";
+
+export async function getStaticPaths() {
+  const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
+  return work.map((w, i) => ({ params: { slug: w.id }, props: { w, next: work[(i + 1) % work.length] } }));
+}
+const { w, next } = Astro.props;
+const { Content } = await render(w);
+const photos = (await getCollection("photos", (p) => p.data.project === w.id || (w.id === "fun-zone" && p.id.startsWith("fun-zone-machines")))).sort((a, b) => a.data.order - b.data.order);
+const reels = (await getCollection("reels", (r) => r.data.project === w.id)).sort((a, b) => a.data.order - b.data.order);
+const label = { client: "Client project", sample: "Sample shoot", concept: "Concept", personal: "Personal project" } as const;
+const yt = w.data.youtube?.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1];
+const jsonld = [{
+  "@context": "https://schema.org", "@type": "CreativeWork", name: w.data.title, about: w.data.summary,
+  creator: { "@type": "Organization", name: S.name }, locationCreated: w.data.location, dateCreated: String(w.data.year),
+  image: new URL(w.data.cover.src, Astro.site).toString(),
+}];
+---
+<Base title={w.data.title} description={`${w.data.summary} ${label[w.data.type]} by Kalakar Frames, ${w.data.location}.`} image={w.data.cover.src} jsonld={jsonld}>
+  <article>
+    <section class="wrap page-hero case-hero">
+      <a href={u("/work")} class="back">← All work</a>
+      <div class="case-meta" data-reveal>
+        <span class="tag">{label[w.data.type]}</span><span class="tag">{w.data.category}</span><span class="tag">{w.data.location}</span><span class="tag">{w.data.year}</span>
+      </div>
+      <h1 class="split">{w.data.title}</h1>
+      <p class="lead" data-reveal>{w.data.summary}</p>
+    </section>
+    <div class="wrap">
+      <div class="case-cover" data-scale-in>
+        <Image src={w.data.cover} alt={`${w.data.title}, ${w.data.location}`} widths={[700, 1200, 1800]} sizes="100vw" loading="eager" transition:name={`cover-${w.id}`} data-speed="1" />
+      </div>
+    </div>
+    <section class="wrap section case-body">
+      <div class="prose" data-reveal><Content /></div>
+      {w.data.type === "concept" && <p class="note" data-reveal>Concept: made from our own footage to show what this place could look like online. Not a paid project.</p>}
+    </section>
+    {yt && (
+      <section class="wrap"><div class="yt"><iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={w.data.title} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>
+    )}
+    {reels.length > 0 && (
+      <section class="wrap section">
+        <h2 class="split" style="margin-bottom:30px">Reels</h2>
+        <div class="reel-grid">{reels.map((r) => <ReelCard reel={r} />)}</div>
+      </section>
+    )}
+    {photos.length > 0 && (
+      <section class="wrap section">
+        <h2 class="split" style="margin-bottom:30px">Frames</h2>
+        <div class="masonry">
+          {photos.map((p) => <figure data-reveal><Image src={p.data.image} alt={p.data.alt} widths={[400, 700, 1000]} sizes="(max-width: 700px) 100vw, 33vw" /></figure>)}
+        </div>
+      </section>
+    )}
+    <section class="wrap">
+      <a class="next" href={u(`/work/${next.id}`)} data-cursor="NEXT">
+        <span class="eyebrow">Next project</span>
+        <span class="next__t">{next.data.title} →</span>
+      </a>
+    </section>
+  </article>
+  <Player />
+</Base>
+<style>
+  .back { font-weight: 800; color: var(--rust); display: inline-block; margin-bottom: 26px; }
+  .case-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .case-cover { overflow: hidden; border-radius: 22px; aspect-ratio: 16 / 9; background: var(--sand); }
+  .case-cover img { width: 100%; height: 120%; object-fit: cover; }
+  .prose { max-width: 66ch; font-size: 1.12rem; color: var(--ink-2); }
+  .prose :global(h2) { font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--ink); margin: 1.4em 0 0.5em; }
+  .prose :global(li) { margin: 0.3em 0; }
+  .note { margin-top: 24px; padding: 16px 20px; border-radius: 16px; background: var(--sand); font-weight: 700; max-width: 66ch; }
+  .yt { aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: var(--sand); }
+  .yt iframe { width: 100%; height: 100%; border: 0; }
+  .masonry figure { cursor: default; }
+  .next { display: grid; gap: 10px; padding: clamp(40px, 6vw, 80px) 0; border-top: 1.5px solid var(--line); margin-top: 40px; }
+  .next__t { font: 800 clamp(2rem, 6vw, 5rem)/1 var(--display); letter-spacing: -0.02em; transition: color 0.3s; }
+  .next:hover .next__t { color: var(--marigold); }
+</style>

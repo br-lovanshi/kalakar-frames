@@ -1,0 +1,111 @@
+---
+import { u } from "../lib/url";
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+import S from "../data/settings.json";
+
+interface Props { title: string; description: string; image?: string; jsonld?: object[]; }
+const { title, description, image = "/og.jpg", jsonld = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === S.name ? `${S.name} | Reels, brand films & photography in Ahmedabad` : `${title} | ${S.name}`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const ogImage = new URL(base && image.startsWith(base + "/") ? image : u(image), Astro.site);
+const path = Astro.url.pathname.slice(base.length).replace(/\/$/, "") || "/";
+const nav = [
+  ["/", "Home"], ["/reels", "Reels"], ["/photographs", "Photographs"], ["/work", "Work"], ["/resources", "For photographers"], ["/contact", "Contact"],
+];
+const business = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: S.name,
+  description: S.intro,
+  url: new URL(u("/"), Astro.site).toString(),
+  logo: new URL(u("/logo.svg"), Astro.site).toString(),
+  image: ogImage.toString(),
+  telephone: S.phone,
+  email: S.email,
+  address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressRegion: "Gujarat", streetAddress: "Vastrapur", addressCountry: "IN" },
+  areaServed: ["Ahmedabad", "Gandhinagar", "Vadodara", "Rajkot"],
+  sameAs: [S.instagram],
+  knowsAbout: ["Videography", "Instagram reels", "Brand films", "Food photography", "Colour grading"],
+};
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={u("/logo.svg")} type="image/svg+xml" />
+    <meta name="theme-color" content="#FFF8EC" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={S.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="geo.region" content="IN-GJ" />
+    <meta name="geo.placename" content="Ahmedabad" />
+    <link rel="sitemap" href={u("/sitemap-index.xml")} />
+    <script type="application/ld+json" set:html={JSON.stringify([business, ...jsonld])} />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="wrap nav" aria-label="Main">
+        <a class="brand" href={u("/")} aria-label={`${S.name} home`}>
+          <img src={u("/logo.svg")} alt="" width="42" height="42" />
+          <span><b>Kalakar</b><small>FRAMES</small></span>
+        </a>
+        <ul class="nav-links">
+          {nav.map(([href, label]) => <li><a href={u(href)} aria-current={path === href ? "page" : undefined}>{label}</a></li>)}
+        </ul>
+        <a class="btn btn--sun nav-cta" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent("Hi Kalakar Frames! SHOOT")}`} target="_blank" rel="noopener">Book a shoot</a>
+        <button class="menu-btn" aria-label="Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="stack">
+            <a class="brand" href={u("/")}><img src={u("/logo.svg")} alt="" width="52" height="52" loading="lazy" /><span><b>Kalakar</b><small>FRAMES</small></span></a>
+            <p class="lead" style="font-size:1rem">{S.intro}</p>
+            <p><b>{S.cta}.</b></p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>{nav.map(([href, label]) => <li><a href={u(href)}>{label}</a></li>)}</ul>
+          </div>
+          <div>
+            <h4>Say hello</h4>
+            <ul>
+              <li><a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></li>
+              <li><a href={`tel:${S.phone.replace(/\s/g, "")}`}>{S.phone}</a></li>
+              <li><a href={`mailto:${S.email}`}>{S.email}</a></li>
+              <li><a href={S.instagram} target="_blank" rel="noopener">Instagram @kalakar.frame</a></li>
+              <li>{S.address}</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-base">
+          <span>© {new Date().getFullYear()} {S.name}. Reels, photographs and projects are our own work; some page imagery is licensed from <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a>.</span>
+          <span>Serving {S.areas}</span>
+        </div>
+      </div>
+    </footer>
+    <div class="cursor" transition:persist="cursor" aria-hidden="true"></div>
+    <script>import "../scripts/motion.ts";</script>
+    <style is:global>
+      .skip { position: absolute; left: -999px; top: 10px; z-index: 200; background: var(--ink); color: var(--cream); padding: 10px 16px; border-radius: 10px; }
+      .skip:focus { left: 12px; }
+    </style>
+  </body>
+</html>

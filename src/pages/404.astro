@@ -1,0 +1,12 @@
+---
+import { u } from "../lib/url";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Page not found" description="This page moved or never existed.">
+  <section class="wrap page-hero" style="min-height:70vh">
+    <img src={u("/logo.svg")} alt="" width="140" height="140" data-spin="360" />
+    <h1 class="split" style="margin-top:30px">Out of <span class="accent">frame.</span></h1>
+    <p class="lead" data-reveal style="margin-top:20px">This page moved or never existed.</p>
+    <p data-reveal style="margin-top:30px"><a class="btn" href={u("/")}>Back home</a></p>
+  </section>
+</Base>

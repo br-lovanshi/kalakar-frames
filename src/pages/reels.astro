@@ -1,0 +1,36 @@
+---
+import { u } from "../lib/url";
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import ReelCard from "../components/ReelCard.astro";
+import Player from "../components/Player.astro";
+
+const reels = (await getCollection("reels")).sort((a, b) => a.data.order - b.data.order);
+const cats = [...new Set(reels.map((r) => r.data.category))];
+const site = Astro.site!;
+const jsonld = [{
+  "@context": "https://schema.org", "@type": "ItemList", name: "Kalakar Frames reels",
+  itemListElement: reels.filter((r) => r.data.video).map((r, i) => ({
+    "@type": "VideoObject", position: i + 1, name: r.data.title, description: `${r.data.title}: ${r.data.category} reel by Kalakar Frames, Ahmedabad`,
+    contentUrl: new URL(u(r.data.video!), site).toString(), thumbnailUrl: new URL(r.data.poster.src, site).toString(), uploadDate: "2026-11-25",
+    duration: r.data.duration ? `PT${Math.round(r.data.duration)}S` : undefined,
+  })),
+}];
+---
+<Base title="Reels" description="Instagram reels and short videos by Kalakar Frames: food, cafés, hotels, events and behind-the-scenes, filmed in Ahmedabad." jsonld={jsonld}>
+  <section class="wrap page-hero">
+    <p class="eyebrow" data-reveal>Reels</p>
+    <h1 class="split">Short, loud, <span class="accent">real.</span></h1>
+    <p class="lead" data-reveal>Every reel plays silently as you scroll. Tap one to watch it full screen with sound.</p>
+    <div class="filters" data-filters="#reel-grid" data-reveal>
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      {cats.map((c) => <button class="chip" data-f={c} aria-pressed="false">{c}</button>)}
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="reel-grid" id="reel-grid">
+      {reels.map((r, i) => <div data-cat={r.data.category} data-reveal data-delay={`${(i % 4) * 0.07}s`}><ReelCard reel={r} eager={i < 4} /></div>)}
+    </div>
+  </section>
+  <Player />
+</Base>

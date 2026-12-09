@@ -15,7 +15,7 @@ const jsonld = [{ "@context": "https://schema.org", "@type": "ContactPage", name
       <p class="lead" data-reveal>Tell us about your business. We reply on WhatsApp with ideas for your first reels, usually the same day.</p>
       <ul class="ways" data-reveal>
         <li><span>WhatsApp</span><a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noopener">+{S.whatsapp.replace(/^91/, "91 ")}</a></li>
-        <li><span>Call</span><a href={`tel:${S.phone.replace(/\s/g, "")}`}>{S.phone}</a></li>
+        {S.phone && <li><span>Call</span><a href={`tel:${S.phone.replace(/\s/g, "")}`}>{S.phone}</a></li>}
         <li><span>Email</span><a href={`mailto:${S.email}`}>{S.email}</a></li>
         <li><span>Instagram</span><a href={S.instagram} target="_blank" rel="noopener">@kalakar.frame</a></li>
         <li><span>Studio</span><b>{S.address}</b></li>

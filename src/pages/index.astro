@@ -234,7 +234,7 @@ const steps = [
         <p class="lead">Tell me what you do and who your customers are. I will reply with ideas and a clear quote.</p>
         <div class="btns">
           <a class="btn btn--accent" href={wa()} target="_blank" rel="noopener">WhatsApp me</a>
-          <a class="btn btn--ghost" href={`tel:${S.phone.replace(/\s/g, "")}`}>Call {S.phone}</a>
+          {S.phone ? <a class="btn btn--ghost" href={`tel:${S.phone.replace(/\s/g, "")}`}>Call {S.phone}</a> : <a class="btn btn--ghost" href={S.instagram} target="_blank" rel="noopener">Instagram</a>}
         </div>
       </div>
     </div>

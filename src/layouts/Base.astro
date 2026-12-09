@@ -31,7 +31,7 @@ const business = {
   url: new URL(u("/"), Astro.site).toString(),
   logo: new URL(u("/logo.svg"), Astro.site).toString(),
   image: ogImage.toString(),
-  telephone: S.phone,
+  telephone: S.phone || undefined,
   email: S.email,
   address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressRegion: "Gujarat", streetAddress: "Vastrapur", addressCountry: "IN" },
   areaServed: ["Ahmedabad", "Gandhinagar", "Vadodara", "Rajkot"],
@@ -104,7 +104,7 @@ const business = {
             <h4>Say hello</h4>
             <ul>
               <li><a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></li>
-              <li><a href={`tel:${S.phone.replace(/\s/g, "")}`}>{S.phone}</a></li>
+              {S.phone && <li><a href={`tel:${S.phone.replace(/\s/g, "")}`}>{S.phone}</a></li>}
               <li><a href={`mailto:${S.email}`}>{S.email}</a></li>
               <li><a href={S.instagram} target="_blank" rel="noopener">Instagram @kalakar.frame</a></li>
               <li>{S.address}</li>

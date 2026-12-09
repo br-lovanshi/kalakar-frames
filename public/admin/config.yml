@@ -52,8 +52,8 @@ collections:
         label: "Video file (MP4, under 15 MB)"
         widget: file
         required: false
-        media_folder: /public/media/reels
-        public_folder: /media/reels
+        media_folder: /public/media/clips
+        public_folder: /media/clips
         hint: "Export 720p H.264. For long films use the YouTube / Instagram link below instead."
       - { name: link, label: "Or a YouTube / Instagram link", widget: string, required: false }
       - { name: poster, label: "Cover image (9:16)", widget: image }

@@ -3,8 +3,7 @@ import { u } from "../../lib/url";
 import { getCollection, render } from "astro:content";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
-import ReelCard from "../../components/ReelCard.astro";
-import Player from "../../components/Player.astro";
+import Clip from "../../components/Clip.astro";
 import S from "../../data/settings.json";
 
 export async function getStaticPaths() {
@@ -47,8 +46,8 @@ const jsonld = [{
     )}
     {reels.length > 0 && (
       <section class="wrap section">
-        <h2 class="split" style="margin-bottom:30px">Reels</h2>
-        <div class="reel-grid">{reels.map((r) => <ReelCard reel={r} />)}</div>
+        <h2 class="split" style="margin-bottom:30px">Moments from the film</h2>
+        <div class="clip-grid">{reels.map((r) => <Clip clip={r} href="" label={false} />)}</div>
       </section>
     )}
     {photos.length > 0 && (
@@ -59,6 +58,12 @@ const jsonld = [{
         </div>
       </section>
     )}
+    <section class="wrap section">
+      <div class="card cta-mini" data-reveal>
+        <h2>Want a film like this for your business?</h2>
+        <a class="btn btn--accent" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(`Hi Kalakar Frames! I saw ${w.data.title} and want a video for my business.`)}`} target="_blank" rel="noopener">WhatsApp me</a>
+      </div>
+    </section>
     <section class="wrap">
       <a class="next" href={u(`/work/${next.id}`)} data-cursor="NEXT">
         <span class="eyebrow">Next project</span>
@@ -66,9 +71,10 @@ const jsonld = [{
       </a>
     </section>
   </article>
-  <Player />
 </Base>
 <style>
+  .cta-mini { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
+  .cta-mini h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); max-width: 18ch; }
   .back { font-weight: 800; color: var(--rust); display: inline-block; margin-bottom: 26px; }
   .case-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
   .case-cover { overflow: hidden; border-radius: 22px; aspect-ratio: 16 / 9; background: var(--sand); }
@@ -81,6 +87,6 @@ const jsonld = [{
   .yt iframe { width: 100%; height: 100%; border: 0; }
   .masonry figure { cursor: default; }
   .next { display: grid; gap: 10px; padding: clamp(40px, 6vw, 80px) 0; border-top: 1.5px solid var(--line); margin-top: 40px; }
-  .next__t { font: 800 clamp(2rem, 6vw, 5rem)/1 var(--display); letter-spacing: -0.02em; transition: color 0.3s; }
+  .next__t { font: 700 clamp(2rem, 6vw, 5rem)/1 var(--display); letter-spacing: -0.04em; transition: color 0.3s; }
   .next:hover .next__t { color: var(--marigold); }
 </style>

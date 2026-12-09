@@ -5,14 +5,15 @@ location: "Ahmedabad"
 category: "Events"
 type: "personal"
 year: 2026
-summary: "Trapeze, aerial hoops and acrobats, filmed from under the net. A YouTube film and six reels."
-cover: "../reels/aerial-hoop-colours.jpg"
+summary: "One night under the big top: trapeze, acrobats and aerial acts, filmed from under the net. A YouTube film, six reels and 48 photographs."
+cover: "../photos/great-golden-circus-06.jpg"
 featured: true
-order: 11
+order: 1
 ---
-Trapeze, aerial hoops and acrobats, filmed from under the net. A YouTube film and six reels.
+Fast action, hard stage light and no second take. We planned every angle around the acts and delivered a film, reels and a photo set the same week.
 
 ## What we made
 
-- Reels for Instagram
-- Colour grading and sound design
+- An 8-minute event film
+- Six vertical reels
+- 48 edited photographs

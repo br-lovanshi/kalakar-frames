@@ -7,13 +7,22 @@ import S from "../data/settings.json";
 interface Props { title: string; description: string; image?: string; jsonld?: object[]; }
 const { title, description, image = "/og.jpg", jsonld = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const fullTitle = title === S.name ? `${S.name} | Reels, brand films & photography in Ahmedabad` : `${title} | ${S.name}`;
+const fullTitle = title === S.name ? `${S.name} | Filmmaker in Ahmedabad: brand films, reels & photography` : `${title} | ${S.name}`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const ogImage = new URL(base && image.startsWith(base + "/") ? image : u(image), Astro.site);
 const path = Astro.url.pathname.slice(base.length).replace(/\/$/, "") || "/";
 const nav = [
-  ["/", "Home"], ["/reels", "Reels"], ["/photographs", "Photographs"], ["/work", "Work"], ["/resources", "For photographers"], ["/contact", "Contact"],
+  ["/", "Home"], ["/work", "Work"], ["/reels", "Films"], ["/photographs", "Photos"], ["/resources", "For creators"], ["/contact", "Contact"],
 ];
+const wa = `https://wa.me/${S.whatsapp}?text=${encodeURIComponent("Hi Kalakar Frames! I want a video for my business.")}`;
+const ic = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  films: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+  photos: '<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>',
+  chat: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/>',
+};
+const tabs = [["/", "Home", ic.home], ["/work", "Work", ic.work], ["/reels", "Films", ic.films], ["/photographs", "Photos", ic.photos]];
 const business = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
@@ -27,7 +36,7 @@ const business = {
   address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressRegion: "Gujarat", streetAddress: "Vastrapur", addressCountry: "IN" },
   areaServed: ["Ahmedabad", "Gandhinagar", "Vadodara", "Rajkot"],
   sameAs: [S.instagram],
-  knowsAbout: ["Videography", "Instagram reels", "Brand films", "Food photography", "Colour grading"],
+  knowsAbout: ["Brand films", "Corporate videos", "Real estate videos", "Hotel videos", "Event films", "Instagram reels", "Commercial photography"],
 };
 ---
 <!doctype html>
@@ -39,7 +48,7 @@ const business = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={u("/logo.svg")} type="image/svg+xml" />
-    <meta name="theme-color" content="#FFF8EC" />
+    <meta name="theme-color" content="#F6F3EE" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={S.name} />
     <meta property="og:title" content={fullTitle} />
@@ -63,21 +72,28 @@ const business = {
           <span><b>Kalakar</b><small>FRAMES</small></span>
         </a>
         <ul class="nav-links">
-          {nav.map(([href, label]) => <li><a href={u(href)} aria-current={path === href ? "page" : undefined}>{label}</a></li>)}
+          {nav.map(([href, label]) => <li><a href={u(href)} aria-current={path === href || (href !== "/" && path.startsWith(href)) ? "page" : undefined}>{label}</a></li>)}
         </ul>
-        <a class="btn btn--sun nav-cta" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent("Hi Kalakar Frames! SHOOT")}`} target="_blank" rel="noopener">Book a shoot</a>
-        <button class="menu-btn" aria-label="Menu" aria-expanded="false">
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
-        </button>
+        <a class="btn btn--accent nav-cta" href={wa} target="_blank" rel="noopener">Get a quote</a>
       </nav>
     </header>
+    <nav class="tabbar" aria-label="Quick">
+      {tabs.map(([href, label, svg]) => (
+        <a href={u(href)} aria-current={path === href || (href !== "/" && path.startsWith(href)) ? "page" : undefined}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={svg} />{label}
+        </a>
+      ))}
+      <a class="tab-cta" href={u("/contact")} aria-current={path === "/contact" ? "page" : undefined}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ic.chat} />Book
+      </a>
+    </nav>
     <main id="main"><slot /></main>
     <footer class="site-footer">
       <div class="wrap">
         <div class="footer-grid">
           <div class="stack">
             <a class="brand" href={u("/")}><img src={u("/logo.svg")} alt="" width="52" height="52" loading="lazy" /><span><b>Kalakar</b><small>FRAMES</small></span></a>
-            <p class="lead" style="font-size:1rem">{S.intro}</p>
+            <p class="muted" style="max-width:44ch">{S.intro}</p>
             <p><b>{S.cta}.</b></p>
           </div>
           <div>
@@ -96,16 +112,12 @@ const business = {
           </div>
         </div>
         <div class="footer-base">
-          <span>© {new Date().getFullYear()} {S.name}. Reels, photographs and projects are our own work; some page imagery is licensed from <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a>.</span>
+          <span>© {new Date().getFullYear()} {S.name}. All films, clips and photographs are our own work. Industry tiles are licensed from <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a>.</span>
           <span>Serving {S.areas}</span>
         </div>
       </div>
     </footer>
     <div class="cursor" transition:persist="cursor" aria-hidden="true"></div>
     <script>import "../scripts/motion.ts";</script>
-    <style is:global>
-      .skip { position: absolute; left: -999px; top: 10px; z-index: 200; background: var(--ink); color: var(--cream); padding: 10px 16px; border-radius: 10px; }
-      .skip:focus { left: 12px; }
-    </style>
   </body>
 </html>

@@ -102,35 +102,43 @@ function initScrollFx() {
   }
 }
 
-/* reels: play muted while visible, open a player with sound */
-function initReels() {
-  const cards = document.querySelectorAll<HTMLElement>(".reel-card");
-  if (!cards.length) return;
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    const v = e.target.querySelector("video");
-    if (!v) return;
-    if (e.isIntersecting) {
-      if (!v.src) v.src = v.dataset.src || "";
-      v.play().then(() => e.target.classList.add("is-playing")).catch(() => {});
-    } else { v.pause(); }
-  }), { threshold: 0.55 });
-  cards.forEach((c) => io.observe(c));
-
-  const dlg = document.querySelector<HTMLElement>(".player");
-  if (!dlg) return;
-  const pv = dlg.querySelector("video")!;
-  const cap = dlg.querySelector(".player__cap")!;
-  const close = () => { dlg.classList.remove("open"); pv.pause(); pv.removeAttribute("src"); pv.load(); lenis?.start(); };
-  cards.forEach((c) => c.addEventListener("click", () => {
-    const link = c.dataset.link;
-    if (link) { window.open(link, "_blank", "noopener"); return; }
-    pv.src = c.dataset.video || ""; pv.poster = c.dataset.poster || "";
-    cap.innerHTML = `${c.dataset.title}${c.dataset.credit ? `<small>${c.dataset.credit}</small>` : ""}`;
-    dlg.classList.add("open"); lenis?.stop(); pv.muted = false; pv.play().catch(() => {});
-  }));
-  dlg.querySelector(".player__close")?.addEventListener("click", close);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && dlg.classList.contains("open")) close(); });
+/* clips: 4-5 s silent loops, play only while on screen */
+function initClips() {
+  const clips = document.querySelectorAll<HTMLElement>(".clip");
+  if (clips.length) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target.querySelector<HTMLVideoElement>("video[data-src]");
+      if (!v) return;
+      if (e.isIntersecting) {
+        if (!v.getAttribute("src")) v.src = v.dataset.src || "";
+        v.play().then(() => e.target.classList.add("is-playing")).catch(() => {});
+      } else v.pause();
+    }), { threshold: 0.35 });
+    clips.forEach((c) => io.observe(c));
+  }
+  /* hero: crossfading stack of featured loops */
+  const stack = document.querySelector<HTMLElement>("[data-stack]");
+  if (!stack) return;
+  const items = [...stack.querySelectorAll<HTMLElement>(".stack__item")];
+  const label = document.querySelector<HTMLElement>("[data-stack-label]");
+  const dots = [...document.querySelectorAll<HTMLElement>("[data-stack-dot]")];
+  let i = -1, timer = 0;
+  const load = (n: number) => { const v = items[n]?.querySelector("video"); if (v && !v.getAttribute("src")) { v.src = v.dataset.src || ""; v.preload = "auto"; } return v; };
+  const go = (n: number) => {
+    const prev = items[i];
+    i = (n + items.length) % items.length;
+    const it = items[i], v = load(i);
+    if (v) { v.currentTime = 0; v.play().catch(() => {}); }
+    it.classList.add("on"); prev?.classList.remove("on");
+    setTimeout(() => prev?.querySelector("video")?.pause(), 900);
+    if (label) label.textContent = it.dataset.title || "";
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+    load(i + 1 < items.length ? i + 1 : 0);
+    clearTimeout(timer); timer = window.setTimeout(() => go(i + 1), reduce ? 6000 : 4200);
+  };
+  dots.forEach((d, k) => d.addEventListener("click", () => go(k)));
+  go(0);
+  document.addEventListener("astro:before-swap", () => clearTimeout(timer), { once: true });
 }
 
 /* filters for reels / photos / work */
@@ -199,7 +207,7 @@ function initContact() {
 }
 
 function init() {
-  initReveal(); initHeader(); initScrollFx(); initReels(); initFilters(); initLightbox(); initContact();
+  initReveal(); initHeader(); initScrollFx(); initClips(); initFilters(); initLightbox(); initContact();
   requestAnimationFrame(() => ScrollTrigger.refresh());
 }
 

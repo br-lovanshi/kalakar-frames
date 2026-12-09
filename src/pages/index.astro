@@ -3,239 +3,348 @@ import { u } from "../lib/url";
 import { getCollection } from "astro:content";
 import { Image, getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import ReelCard from "../components/ReelCard.astro";
-import Player from "../components/Player.astro";
+import Clip from "../components/Clip.astro";
 import S from "../data/settings.json";
 
 const byOrder = (a: any, b: any) => a.data.order - b.data.order;
-const reels = (await getCollection("reels")).sort(byOrder);
-const featuredReels = reels.filter((r) => r.data.featured);
-const work = (await getCollection("work")).filter((w) => w.data.featured).sort(byOrder).slice(0, 5);
+const clips = (await getCollection("reels")).sort(byOrder);
+const clip = (id: string) => clips.find((c) => c.id === id)!;
+const work = (await getCollection("work")).sort(byOrder);
+const wk = (id: string) => work.find((w) => w.id === id)!;
 const photos = (await getCollection("photos")).filter((p) => p.data.featured).sort(byOrder);
 
-// licensed Indian stock imagery (Unsplash) for decorative / illustrative areas; portfolio sections stay our own work
-const stock = import.meta.glob<{ default: ImageMetadata }>("../assets/stock/*.jpg", { eager: true });
-const st = (n: string) => stock[`../assets/stock/${n}.jpg`].default;
-const wallSrc = Object.keys(stock).filter((k) => k.includes("/wall-")).sort().map((k) => stock[k].default);
-const wall = await Promise.all(wallSrc.map((s) => getImage({ src: s, width: 360, height: 640, fit: "cover", format: "webp", quality: 66 })));
-const cols = [0, 1, 2].map((c) => wall.filter((_, i) => i % 3 === c));
-const label = { client: "Client project", sample: "Sample shoot", concept: "Concept", personal: "Personal project" } as const;
+const wa = (t = "Hi Kalakar Frames! I want a video for my business.") => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t)}`;
 
-const services = [
-  ["Reels & short videos", "Scroll-stopping 15 to 60 second reels for Instagram, YouTube Shorts and WhatsApp status, cut on the beat with real sound.", "svc-reels"],
-  ["Brand films", "A short film about your place, your people and your process. Made for your website, Google listing and showroom screens.", "svc-films"],
-  ["Photography", "Food, rooms, products and people in natural light, graded to look the way it feels in real life.", "svc-photo"],
-  ["Instagram & Google Maps makeover", "Posts, reel covers, highlights, a bio that sells and a Google listing with your real photos.", "svc-makeover"],
+// hero: crossfading cinematic loops
+const heroIds = ["trapeze-flight", "sweet-scoop-making", "kathakali", "concert-lights", "acrobats-purple", "festival-gate"];
+const hero = await Promise.all(heroIds.map(async (id) => {
+  const c = clip(id);
+  const p = await getImage({ src: c.data.poster, width: 900, format: "webp", quality: 72 });
+  return { id, title: c.data.title, video: u(c.data.video!), poster: p.src };
+}));
+
+// featured work, each with its own loop
+const feats = [
+  ["sweet-scoop", "sweet-scoop-bowl", "Brand story film", "How a family dessert shop became a local favourite: the people, the process and the customers."],
+  ["great-golden-circus", "acrobats-purple", "Live show film", "A full circus show filmed for YouTube, plus reels and stills for the promoters."],
+  ["abhivyakti-festival", "concert-lights", "Festival film", "A city arts festival: dance, music and art installations over three nights."],
+  ["adani-marathon", "marathon-crowd", "Event documentary", "Thousands of runners at sunrise, filmed as a short documentary and reels."],
+] as const;
+
+const gets = [
+  ["Brand film", "Your story, your work and your values in one film for your website, Google and showroom screens."],
+  ["Cinematic reels", "15 to 30 second reels for Instagram and YouTube Shorts that people stop to watch."],
+  ["Success stories", "How you started, what you built and the milestones worth sharing."],
+  ["Products & services", "What you sell, shown clearly and beautifully, so customers understand it in seconds."],
+  ["Customer experience", "Real customers, real reactions. Trust that no advert can buy."],
+  ["Information videos", "Answer what customers ask before they call: pricing steps, process, location, booking."],
+  ["Events & launches", "Openings, launches, shows and festivals, filmed live and cut the same week."],
+  ["Photography", "Rooms, products, people and events for your website, menu, brochure and Google listing."],
 ];
-const industries = [
-  ["Restaurants & thalis", "ind-food"], ["Street food & snacks", "ind-street"], ["Weddings & events", "ind-wedding"],
-  ["Jewellers", "ind-jewel"], ["Hotels & banquets", "ind-hotel"], ["Festivals & offers", "ind-festival"],
+
+const stock = import.meta.glob<{ default: ImageMetadata }>("../assets/stock/ind-*.jpg", { eager: true });
+const st = (n: string) => stock[`../assets/stock/ind-${n}.jpg`].default;
+const sectors = [
+  ["Real estate", "realestate"], ["Hotels & resorts", "hotels"], ["Companies", "corporate"], ["Gyms & studios", "gyms"],
+  ["Jewellers", "jewellers"], ["Cafés & restaurants", "cafes"], ["Fun zones & malls", "funzones"], ["Events & shows", "events"],
+] as const;
+
+const moments = ["kathakali", "trapeze-flight", "marathon-runners", "rope-act", "art-pyramid", "sweet-scoop-night"].map(clip);
+const steps = [
+  ["Call", "A free 15-minute call. You tell me about your business and your customers."],
+  ["Plan", "I write the shot list and the story. You do not need a script."],
+  ["Shoot", "One planned visit with a compact cinema setup. Your work keeps running."],
+  ["Deliver", "Film, reels and photographs, edited, graded and ready in every size."],
 ];
-const steps = [["Talk", "A free 15-minute call about your business and your customers."], ["Plan", "Shot list, hooks and a one-page plan. No script needed from you."], ["Shoot", "One visit with a camera that fits in one hand. Your shop keeps working."], ["Deliver", "Reels, photos and captions, ready to post, in every size you need."]];
 ---
-<Base title={S.name} description="Kalakar Frames films reels, brand films and photographs for cafés, restaurants, hotels and local businesses in Ahmedabad, Gandhinagar and Vadodara. Book a free 15-minute call.">
-  <section class="hero">
-    <div class="wall" aria-hidden="true">
-      {cols.map((col, c) => (
-        <div class="wall__col" style={`--dur:${[46, 58, 50][c]}s;--dir:${c % 2 ? "reverse" : "normal"}`}>
-          {[...col, ...col].map((im) => <img src={im.src} alt="" width={im.attributes.width} height={im.attributes.height} loading="eager" decoding="async" />)}
-        </div>
-      ))}
-    </div>
-    <div class="wrap hero__inner">
-      <p class="eyebrow" data-reveal>Videography & photography · Ahmedabad</p>
-      <h1 class="split">Your business, filmed the way it <span class="accent">truly feels.</span></h1>
-      <p class="lead" data-reveal data-delay="0.5s">{S.intro}</p>
-      <div class="hero__cta" data-reveal data-delay="0.7s">
-        <a class="btn btn--sun" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent("Hi Kalakar Frames! SHOOT")}`} target="_blank" rel="noopener">Book a free call</a>
-        <a class="btn btn--ghost" href={u("/reels")}>Watch the reels</a>
+<Base title={S.name} description="Kalakar Frames is a filmmaker in Ahmedabad. Brand films, cinematic reels, event films and photography for hotels, real estate, companies, cafés, gyms, jewellers and fun zones. WhatsApp for a free call.">
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="hero__copy">
+      <p class="eyebrow" data-reveal>Kalakar Frames · Filmmaker, Ahmedabad</p>
+      <h1 class="split">I film your <span class="accent">business.</span></h1>
+      <p class="lead" data-reveal data-delay="0.35s">Your work, your values, your customers. Brand films, cinematic reels and photographs that make people trust you before they meet you.</p>
+      <div class="btns" data-reveal data-delay="0.5s">
+        <a class="btn btn--accent" href={wa()} target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>
+          Book a free call
+        </a>
+        <a class="btn btn--ghost" href="#work">See my work</a>
       </div>
     </div>
-    <img class="hero__lens" src={u("/logo.svg")} alt="" width="520" height="520" data-spin="300" />
-    <a class="hero__scroll" href="#reels" aria-label="Scroll to reels"><span></span></a>
+    <div class="hero__media" data-reveal data-delay="0.15s">
+      <div class="stack" data-stack>
+        {hero.map((h, i) => (
+          <div class="stack__item" data-title={h.title}>
+            <img src={h.poster} alt={h.title} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} />
+            <video data-src={h.video} muted playsinline preload="none" aria-hidden="true"></video>
+          </div>
+        ))}
+        <div class="stack__ui">
+          <span class="stack__rec"><i></i>Now showing</span>
+          <b data-stack-label>{hero[0].title}</b>
+          <span class="stack__dots">{hero.map((_, i) => <button data-stack-dot aria-label={`Show clip ${i + 1}`}></button>)}</span>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <div class="marquee strip" aria-hidden="true">
+  <!-- WHO -->
+  <div class="marquee sectors-strip" aria-hidden="true">
     <div class="marquee__track">
-      {[0, 1].map(() => ["Cafés", "Restaurants", "Farsan kitchens", "Hotels", "Fun zones", "Events", "Malls", "Night streets", "Dessert shops"].map((w) => <span class="strip__w">{w}<i>✺</i></span>))}
+      {[0, 1].map(() => sectors.map(([n]) => <span>{n}<i>✦</i></span>))}
     </div>
   </div>
 
-  <section id="reels" class="hreel" data-hscroll>
-    <div class="hreel__track" data-hscroll-track>
-      <div class="hreel__intro">
-        <p class="eyebrow">Showreel</p>
-        <h2 class="split">Reels that stop the thumb.</h2>
-        <p class="lead">Real kitchens, real people, real sound. Tap any reel to watch it with sound.</p>
-        <a class="btn" href={u("/reels")}>All reels →</a>
-      </div>
-      {featuredReels.map((r) => <div class="hreel__item"><ReelCard reel={r} /></div>)}
-    </div>
+  <!-- MESSAGE -->
+  <section class="wrap section intro">
+    <p class="eyebrow" data-reveal>What I do</p>
+    <h2 class="split">I am a filmmaker. I turn what you do into films people <span class="accent">actually watch.</span></h2>
+    <p class="lead" data-reveal>Hotels, builders, companies, gyms, jewellers, cafés, fun zones and live events. I plan it, shoot it, edit it and deliver it, so you can focus on your business.</p>
   </section>
 
-  <section class="section wrap">
+  <!-- WHAT YOU GET -->
+  <section class="wrap section gets" aria-labelledby="gets-h">
     <div class="sec-head">
-      <p class="eyebrow" data-reveal>What we make</p>
-      <h2 class="split">One visit. <span class="accent">Many</span> videos.</h2>
+      <p class="eyebrow" data-reveal>What you get</p>
+      <h2 id="gets-h" class="split">Every kind of video your business needs.</h2>
     </div>
-    <div class="services">
-      {services.map(([t, d, img], i) => (
-        <article class="card service" data-reveal data-delay={`${i * 0.08}s`}>
-          <div class="service__img"><Image src={st(img)} alt="" widths={[360, 640]} sizes="(max-width: 700px) 90vw, 25vw" /></div>
-          <span class="service__n">0{i + 1}</span>
+    <ol class="gets__grid">
+      {gets.map(([t, d], i) => (
+        <li class="gets__item" data-reveal data-delay={`${(i % 4) * 0.06}s`}>
+          <span class="gets__n">{String(i + 1).padStart(2, "0")}</span>
           <h3>{t}</h3>
           <p>{d}</p>
-        </article>
+        </li>
       ))}
-    </div>
-  </section>
-
-  <section class="section wrap" style="padding-top:0">
-    <div class="sec-head"><p class="eyebrow" data-reveal>Who we film for</p><h2 class="split">Made for <span class="accent">Indian</span> businesses.</h2></div>
-    <div class="inds">
-      {industries.map(([t, img], i) => (
-        <a class="ind" href={u("/contact")} data-cursor="BOOK" data-reveal data-delay={`${(i % 3) * 0.08}s`}>
-          <Image src={st(img)} alt={t} widths={[400, 700, 1000]} sizes="(max-width: 700px) 100vw, 33vw" data-speed="0.6" />
-          <span>{t}</span>
-        </a>
-      ))}
-    </div>
-    <p class="credit">Illustrative photos from Unsplash. Every reel, photograph and project on this site is our own work.</p>
-  </section>
-
-  <section class="section wrap">
-    <div class="sec-head sec-head--row">
-      <div><p class="eyebrow" data-reveal>Selected work</p><h2 class="split">Places we have filmed.</h2></div>
-      <a class="btn btn--ghost" href={u("/work")} data-reveal>All projects →</a>
-    </div>
-    <div class="projects">
-      {work.map((w, i) => (
-        <a class={`project ${i % 2 ? "project--flip" : ""}`} href={u(`/work/${w.id}`)} data-cursor="VIEW">
-          <div class="project__media" data-scale-in>
-            <Image src={w.data.cover} alt={`${w.data.title}, ${w.data.location}`} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 58vw" class="project__img" data-speed="1.2" />
-          </div>
-          <div class="project__text" data-reveal>
-            <span class="tag">{label[w.data.type]}</span>
-            <h3>{w.data.title}</h3>
-            <p>{w.data.summary}</p>
-            <span class="project__more">{w.data.category} · {w.data.location} →</span>
-          </div>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <section class="photostrip" aria-label="Recent photographs">
-    {[0, 1].map((row) => (
-      <div class="marquee">
-        <div class="marquee__track" style={row ? "animation-direction: reverse; animation-duration: 70s" : "animation-duration: 60s"}>
-          {[0, 1].map(() => photos.filter((_, i) => i % 2 === row).map((p) => (
-            <Image src={p.data.image} alt={p.data.alt} height={300} widths={[220, 440]} sizes="300px" class="photostrip__img" loading="lazy" />
-          )))}
-        </div>
-      </div>
-    ))}
-    <div class="wrap photostrip__cta"><a class="btn" href={u("/photographs")}>See all photographs →</a></div>
-  </section>
-
-  <section class="section wrap">
-    <div class="sec-head"><p class="eyebrow" data-reveal>How it works</p><h2 class="split">Talk. Plan. Shoot. Deliver.</h2></div>
-    <ol class="steps">
-      {steps.map(([t, d], i) => <li data-reveal data-delay={`${i * 0.1}s`}><span>{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}
     </ol>
   </section>
 
-  <section class="wrap">
-    <div class="cta-band" data-scale-in>
-      <img src={u("/logo.svg")} alt="" width="260" height="260" class="cta-band__lens" data-spin="-200" />
-      <p class="eyebrow" style="color:var(--ink)">Free 15-minute call</p>
-      <h2 class="split">Want this for your business?</h2>
-      <p class="lead" style="color:var(--ink)">{S.cta}. We reply with ideas, not a sales pitch.</p>
-      <div class="hero__cta">
-        <a class="btn" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent("Hi Kalakar Frames! SHOOT")}`} target="_blank" rel="noopener">WhatsApp us</a>
-        <a class="btn btn--ghost" href={u("/contact")}>Other ways to reach us</a>
+  <!-- FEATURED WORK -->
+  <section class="section work" id="work" aria-labelledby="work-h">
+    <div class="wrap sec-head sec-head--row">
+      <div>
+        <p class="eyebrow" data-reveal>Selected work</p>
+        <h2 id="work-h" class="split">Stories I have filmed.</h2>
+      </div>
+      <a class="btn btn--ghost" href={u("/work")} data-reveal>All projects</a>
+    </div>
+    <div class="feats" data-reveal>
+      {feats.map(([wid, cid, kind, line]) => {
+        const w = wk(wid);
+        return (
+          <article class="feat">
+            <Clip clip={clip(cid)} shape="tall" label={false} href={u(`/work/${wid}`)} />
+            <div class="feat__txt">
+              <span class="tag">{kind}</span>
+              <h3><a href={u(`/work/${wid}`)}>{w.data.title}</a></h3>
+              <p>{line}</p>
+            </div>
+          </article>
+        );
+      })}
+      {["grand-bhagwati", "fun-zone"].map((wid) => {
+        const w = wk(wid);
+        return (
+          <article class="feat">
+            <a class="clip clip--tall" href={u(`/work/${wid}`)} data-cursor="VIEW">
+              <Image src={w.data.cover} alt={w.data.title} widths={[400, 700]} sizes="(max-width: 700px) 78vw, 25vw" />
+            </a>
+            <div class="feat__txt">
+              <span class="tag">{w.data.category}</span>
+              <h3><a href={u(`/work/${wid}`)}>{w.data.title}</a></h3>
+              <p>{w.data.summary}</p>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- MOMENTS -->
+  <section class="wrap section" aria-labelledby="mom-h">
+    <div class="sec-head sec-head--row">
+      <div>
+        <p class="eyebrow" data-reveal>In motion</p>
+        <h2 id="mom-h" class="split">A few seconds of each film.</h2>
+      </div>
+      <a class="btn btn--ghost" href={u("/reels")} data-reveal>All films</a>
+    </div>
+    <div class="clip-grid moments">
+      {moments.map((m, i) => <div data-reveal data-delay={`${(i % 3) * 0.06}s`}><Clip clip={m} shape={i === 0 || i === 3 ? "tall" : ""} /></div>)}
+    </div>
+  </section>
+
+  <!-- SECTORS -->
+  <section class="wrap section" aria-labelledby="who-h">
+    <div class="sec-head">
+      <p class="eyebrow" data-reveal>Who I film for</p>
+      <h2 id="who-h" class="split">Businesses that want to look as good as they are.</h2>
+    </div>
+    <ul class="sectors">
+      {sectors.map(([n, k], i) => (
+        <li class="sector" data-reveal data-delay={`${(i % 4) * 0.06}s`}>
+          <Image src={st(k)} alt="" widths={[360, 640]} sizes="(max-width: 700px) 50vw, 25vw" />
+          <span>{n}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- PHOTOS -->
+  <section class="section photos" aria-labelledby="ph-h">
+    <div class="wrap sec-head sec-head--row">
+      <div>
+        <p class="eyebrow" data-reveal>Photography</p>
+        <h2 id="ph-h" class="split">Frames from my shoots.</h2>
+      </div>
+      <a class="btn btn--ghost" href={u("/photographs")} data-reveal>All photographs</a>
+    </div>
+    <div class="marquee">
+      <div class="marquee__track">
+        {[0, 1].map((k) => photos.map((p) => (
+          <a class="ph" href={u("/photographs")} tabindex={k ? -1 : undefined} aria-hidden={k ? "true" : undefined}>
+            <Image src={p.data.image} alt={k ? "" : p.data.alt} height={420} widths={[300, 560]} sizes="300px" />
+          </a>
+        )))}
       </div>
     </div>
   </section>
-  <Player />
+
+  <!-- PROCESS -->
+  <section class="wrap section" aria-labelledby="how-h">
+    <div class="sec-head">
+      <p class="eyebrow" data-reveal>How it works</p>
+      <h2 id="how-h" class="split">Simple, from first call to final film.</h2>
+    </div>
+    <ol class="steps">
+      {steps.map(([t, d], i) => (
+        <li data-reveal data-delay={`${i * 0.08}s`}><span>{i + 1}</span><h3>{t}</h3><p>{d}</p></li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- CTA -->
+  <section class="wrap section">
+    <div class="cta" data-reveal>
+      <video class="cta__bg" data-src={u(clip("festival-gate").data.video!)} muted loop playsinline preload="none" aria-hidden="true"></video>
+      <div class="cta__in">
+        <p class="eyebrow">Let's talk</p>
+        <h2>Let's film your business.</h2>
+        <p class="lead">Tell me what you do and who your customers are. I will reply with ideas and a clear quote.</p>
+        <div class="btns">
+          <a class="btn btn--accent" href={wa()} target="_blank" rel="noopener">WhatsApp me</a>
+          <a class="btn btn--ghost" href={`tel:${S.phone.replace(/\s/g, "")}`}>Call {S.phone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>
 
+<script>
+  // CTA background loop plays only while visible
+  document.addEventListener("astro:page-load", () => {
+    const v = document.querySelector<HTMLVideoElement>(".cta__bg");
+    if (!v) return;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = v.dataset.src || ""; v.play().catch(() => {}); } else v.pause();
+    }, { threshold: 0.2 }).observe(v);
+  });
+</script>
+
 <style>
-  .hero { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: hidden; padding-block: 120px 90px; }
-  .hero__inner { position: relative; z-index: 3; }
-  .hero h1 { max-width: 11.5ch; margin-top: 22px; }
-  .hero .lead { margin-top: 26px; max-width: 46ch; }
-  .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
-  .wall { position: absolute; z-index: 1; top: -12%; right: -4%; width: min(52vw, 760px); height: 130%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; transform: rotate(8deg); }
-  .wall::after { content: ""; position: absolute; inset: -2px; background: linear-gradient(90deg, var(--cream) 0%, color-mix(in srgb, var(--cream) 30%, transparent) 30%, transparent 60%), linear-gradient(var(--cream), transparent 14%, transparent 86%, var(--cream)); }
-  .wall__col { display: flex; flex-direction: column; gap: 14px; animation: wall var(--dur) linear infinite; animation-direction: var(--dir); }
-  .wall__col img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 18px; }
-  @keyframes wall { to { transform: translateY(-50%); } }
-  .hero__lens { position: absolute; z-index: 2; width: clamp(140px, 22vw, 330px); height: auto; right: clamp(-50px, 34vw, 44%); bottom: -6%; filter: drop-shadow(0 24px 40px rgba(168, 87, 10, 0.25)); }
-  .hero__scroll { position: absolute; z-index: 3; left: 50%; bottom: 28px; width: 28px; height: 46px; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--ink); }
-  .hero__scroll span { position: absolute; left: 50%; top: 9px; width: 4px; height: 9px; margin-left: -2px; border-radius: 2px; background: var(--ink); animation: dot 1.6s var(--ease) infinite; }
-  @keyframes dot { 60% { transform: translateY(14px); opacity: 0; } }
-  @media (max-width: 900px) {
-    .wall { width: 120vw; right: -10vw; opacity: 0.16; filter: saturate(0.75); transform: rotate(8deg); }
-    .wall::after { background: linear-gradient(var(--cream), transparent 20%, transparent 80%, var(--cream)); }
-    .hero__lens { right: -40px; bottom: 6%; }
+  /* hero */
+  .hero { display: grid; gap: 28px; padding-top: calc(84px + env(safe-area-inset-top, 0px)); padding-bottom: 36px; }
+  .hero__copy { display: grid; gap: 18px; align-content: center; }
+  .hero h1 { font-size: clamp(3.2rem, 13vw, 7.8rem); }
+  .stack { position: relative; aspect-ratio: 4 / 5; border-radius: 30px; overflow: hidden; background: var(--ink); box-shadow: 0 40px 80px -40px rgba(18, 17, 22, 0.55); }
+  .stack__item { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s var(--ease); }
+  .stack__item.on { opacity: 1; }
+  .stack__item img, .stack__item video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .stack__item.on img, .stack__item.on video { animation: drift 4.6s linear both; }
+  @keyframes drift { from { transform: scale(1.08); } to { transform: scale(1); } }
+  .stack__ui { position: absolute; inset: auto 0 0; display: grid; gap: 8px; padding: 18px; color: #fff; background: linear-gradient(transparent, rgba(10, 9, 14, 0.7)); }
+  .stack__ui b { font: 650 1.15rem/1.2 var(--display); letter-spacing: -0.02em; }
+  .stack__rec { display: inline-flex; align-items: center; gap: 8px; font: 600 0.7rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+  .stack__rec i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d3d; animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  .stack__dots { display: flex; gap: 6px; }
+  .stack__dots button { width: 22px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.4); padding: 0; transition: background 0.3s, width 0.3s; }
+  .stack__dots button.on { background: var(--accent-2); width: 36px; }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; min-height: 100svh; padding-top: 110px; gap: 56px; }
+  }
+  @media (max-width: 899px) { .hero .btns { order: 0; } }
+
+  .sectors-strip { padding: 18px 0; border-block: 1px solid var(--line); }
+  .sectors-strip span { display: inline-flex; align-items: center; gap: 14px; font: 650 clamp(1.2rem, 3vw, 1.8rem)/1 var(--display); letter-spacing: -0.03em; white-space: nowrap; }
+  .sectors-strip i { font-style: normal; color: var(--accent); font-size: 0.8em; }
+  .sectors-strip .marquee__track { gap: 28px; }
+
+  .intro { display: grid; gap: 22px; }
+  .intro h2 { max-width: 20ch; }
+  .sec-head { display: grid; gap: 14px; margin-bottom: clamp(26px, 4vw, 48px); }
+  .sec-head h2 { max-width: 18ch; }
+  .sec-head--row { display: flex; flex-wrap: wrap; gap: 18px; align-items: end; justify-content: space-between; }
+  .sec-head--row > div { display: grid; gap: 14px; }
+
+  /* what you get */
+  .gets__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .gets__item { background: var(--paper); border-radius: 22px; padding: 22px; display: grid; gap: 10px; align-content: start; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.4s var(--ease), box-shadow 0.4s; }
+  .gets__item:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .gets__n { font: 700 0.8rem/1 var(--sans); color: var(--deep); letter-spacing: 0.08em; }
+  .gets__item p { color: var(--ink-2); font-size: 0.95rem; }
+  @media (max-width: 1000px) { .gets__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) {
+    .gets__grid { gap: 8px; }
+    .gets__item { padding: 16px; border-radius: 18px; gap: 6px; }
+    .gets__item h3 { font-size: 1.05rem; }
+    .gets__item p { font-size: 0.84rem; line-height: 1.45; }
   }
 
-  .strip { padding-block: 22px; background: var(--ink); color: var(--cream); }
-  .strip__w { font: 800 clamp(1.4rem, 3vw, 2.4rem)/1 var(--display); white-space: nowrap; display: inline-flex; align-items: center; gap: 18px; }
-  .strip__w i { font-style: normal; color: var(--marigold); font-size: 0.7em; }
+  /* featured work: swipe on phones */
+  .feats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 23%); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px max(18px, calc((100vw - var(--max)) / 2 + 18px)) 12px; scroll-padding-inline: max(18px, calc((100vw - var(--max)) / 2 + 18px)); scrollbar-width: none; }
+  .feats::-webkit-scrollbar { display: none; }
+  .feat { scroll-snap-align: start; display: grid; gap: 14px; align-content: start; }
+  .feat__txt { display: grid; gap: 8px; justify-items: start; }
+  .feat__txt h3 a:hover { color: var(--deep); }
+  .feat__txt p { color: var(--ink-2); font-size: 0.92rem; }
+  .feat .clip img { transition: transform 1s var(--ease); }
+  .feat .clip:hover img { transform: scale(1.04); }
+  @media (max-width: 700px) { .feats { grid-auto-columns: 76%; } }
 
-  .hreel { overflow: hidden; padding-block: clamp(60px, 8vw, 110px); }
-  @media (min-width: 900px) { .hreel { min-height: 100svh; display: flex; align-items: center; padding-block: 80px 40px; } }
-  .hreel__track { display: flex; gap: 22px; align-items: center; padding-left: max(20px, calc((100vw - var(--max)) / 2 + 20px)); padding-right: 40px; width: max-content; }
-  .hreel__intro { width: min(420px, 86vw); flex: none; display: grid; gap: 20px; align-content: center; padding-right: 30px; }
-  .hreel__item { width: clamp(230px, 22vw, 300px); flex: none; }
-  @media (max-width: 899px) {
-    .hreel__track { width: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 62vw; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
-    .hreel__intro { grid-column: 1 / -1; grid-row: 1; width: auto; }
-    .hreel__item { width: auto; scroll-snap-align: start; grid-row: 2; }
-  }
+  /* moments */
+  .moments { grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; }
+  .moments > div:nth-child(1), .moments > div:nth-child(4) { grid-row: span 2; }
+  .moments > div:nth-child(1) .clip, .moments > div:nth-child(4) .clip { height: 100%; aspect-ratio: auto; }
+  @media (max-width: 560px) { .moments { grid-template-columns: 1fr 1fr; } }
 
-  .sec-head { margin-bottom: clamp(34px, 5vw, 60px); display: grid; gap: 16px; }
-  .sec-head--row { grid-template-columns: 1fr auto; align-items: end; }
-  .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
-  .service { display: grid; gap: 14px; align-content: start; transition: transform 0.5s var(--ease), box-shadow 0.4s; }
-  .service:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 2px var(--marigold); }
-  .service { padding-top: 0; overflow: hidden; }
-  .service__img { margin: 0 calc(-1 * clamp(22px, 3vw, 34px)); aspect-ratio: 16 / 10; overflow: hidden; }
-  .service__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
-  .service:hover .service__img img { transform: scale(1.07); }
-  .service__n { font: 800 2.6rem/1 var(--display); color: var(--marigold); }
-  .inds { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.6vw, 20px); }
-  @media (max-width: 800px) { .inds { grid-template-columns: repeat(2, 1fr); } }
-  .ind { position: relative; overflow: hidden; border-radius: 22px; aspect-ratio: 4 / 5; background: var(--sand); }
-  .ind img { position: absolute; inset: 0; width: 100%; height: 115%; object-fit: cover; transition: transform 1.2s var(--ease); }
-  .ind:hover img { transform: scale(1.06); }
-  .ind span { position: absolute; left: 14px; bottom: 14px; right: 14px; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--cream) 88%, transparent); backdrop-filter: blur(8px); font: 800 clamp(1rem, 1.6vw, 1.3rem)/1.15 var(--display); }
-  .credit { margin-top: 18px; font-size: 0.82rem; color: var(--ink-2); }
-  .service p { color: var(--ink-2); }
+  /* sectors */
+  .sectors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .sector { position: relative; aspect-ratio: 3 / 4; border-radius: 22px; overflow: hidden; background: var(--soft); }
+  .sector img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .sector:hover img { transform: scale(1.05); }
+  .sector span { position: absolute; inset: auto 0 0; padding: 40px 16px 14px; color: #fff; font: 650 1.05rem/1.15 var(--display); letter-spacing: -0.02em; background: linear-gradient(transparent, rgba(10, 9, 14, 0.7)); }
+  @media (max-width: 900px) { .sectors { grid-template-columns: 1fr 1fr; gap: 8px; } .sector { border-radius: 18px; } }
 
-  .projects { display: grid; gap: clamp(60px, 9vw, 120px); }
-  .project { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(24px, 5vw, 70px); align-items: center; }
-  .project--flip .project__media { order: 2; }
-  .project__media { overflow: hidden; border-radius: 22px; aspect-ratio: 4 / 3; background: var(--sand); }
-  .project__img { width: 100%; height: 125%; object-fit: cover; }
-  .project__text { display: grid; gap: 16px; justify-items: start; }
-  .project__text p { color: var(--ink-2); }
-  .project__more { font-weight: 800; color: var(--rust); }
-  .project:hover h3 { color: var(--rust); }
-  @media (max-width: 860px) { .project { grid-template-columns: 1fr; } .project--flip .project__media { order: 0; } }
+  /* photos */
+  .photos .marquee__track { animation-duration: 70s; }
+  .ph { display: block; height: clamp(220px, 30vw, 380px); border-radius: 18px; overflow: hidden; flex: none; }
+  .ph img { height: 100%; width: auto; }
 
-  .photostrip { display: grid; gap: 16px; padding-block: 30px; }
-  .photostrip__img { height: clamp(200px, 24vw, 300px); width: auto; border-radius: 16px; }
-  .photostrip__cta { margin-top: 20px; }
+  /* steps */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .steps li { display: grid; gap: 10px; align-content: start; padding: 22px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+  .steps span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: #fff; font: 700 0.95rem/1 var(--sans); }
+  .steps p { color: var(--ink-2); font-size: 0.95rem; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; gap: 8px; } .steps li { padding: 16px; } .steps p { font-size: 0.86rem; } }
 
-  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; counter-reset: s; }
-  .steps li { padding: 28px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); display: grid; gap: 10px; }
-  .steps span { width: 48px; height: 48px; border-radius: 50%; background: var(--marigold); display: grid; place-items: center; font: 800 1.2rem/1 var(--display); }
-  .steps p { color: var(--ink-2); }
-
-  .cta-band { position: relative; overflow: hidden; background: var(--marigold); border-radius: 22px; padding: clamp(40px, 7vw, 100px); display: grid; gap: 20px; }
-  .cta-band h2 { max-width: 13ch; }
-  .cta-band__lens { position: absolute; right: -60px; top: -60px; width: clamp(160px, 26vw, 340px); height: auto; opacity: 0.95; }
+  /* cta */
+  .cta { position: relative; overflow: hidden; border-radius: 32px; background: var(--ink); color: #fff; min-height: 460px; display: grid; align-items: end; isolation: isolate; }
+  .cta__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.75; }
+  .cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 9, 14, 0.15), rgba(10, 9, 14, 0.82)); }
+  .cta__in { display: grid; gap: 16px; padding: clamp(24px, 5vw, 56px); max-width: 720px; }
+  .cta .eyebrow, .cta .lead { color: rgba(255, 255, 255, 0.85); }
+  .cta h2 { font-size: clamp(2.4rem, 7vw, 5rem); }
+  .cta .btn--ghost { background: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35); backdrop-filter: blur(8px); }
 </style>

@@ -1,0 +1,16 @@
+---
+import { u } from "../lib/url";
+import { getImage } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+interface Props { clip: CollectionEntry<"reels">; shape?: "" | "tall" | "wide"; eager?: boolean; label?: boolean; href?: string; }
+const { clip, shape = "", eager = false, label = true, href } = Astro.props;
+const c = clip.data;
+const poster = await getImage({ src: c.poster, width: 720, format: "webp", quality: 70 });
+const link = href ?? (c.project ? u(`/work/${c.project}`) : c.link || undefined);
+const Tag = link ? "a" : "div";
+---
+<Tag class={`clip ${shape ? `clip--${shape}` : ""}`} href={link} data-cat={c.category} data-cursor={link ? "VIEW" : undefined} aria-label={link ? `${c.title}, view project` : undefined}>
+  <img src={poster.src} alt={c.title} width={poster.attributes.width} height={poster.attributes.height} loading={eager ? "eager" : "lazy"} decoding="async" />
+  {c.video && <video data-src={u(c.video)} muted loop playsinline preload="none" aria-hidden="true"></video>}
+  {label && <span class="clip__meta"><span class="tag tag--light">{c.category}</span><b>{c.title}</b></span>}
+</Tag>

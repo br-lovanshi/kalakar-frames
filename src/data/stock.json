@@ -1,115 +1,27 @@
 {
- "wall-00": {
-  "alt": "man pouring sauce on pot",
-  "unsplash": "https://unsplash.com/photos/EEzYovNQYss"
+ "ind-realestate": {
+  "unsplash_id": "1773470920361-4f6cbb702ce0"
  },
- "wall-01": {
-  "alt": "Indian street vendor grilling corn on hot coals",
-  "unsplash": "https://unsplash.com/photos/Vqtwy1CUQ2A"
+ "ind-hotels": {
+  "unsplash_id": "1724947053227-2335bf21d0ae"
  },
- "wall-02": {
-  "alt": "A street vendor pours tea for his customers",
-  "unsplash": "https://unsplash.com/photos/hfdncZdKbWI"
+ "ind-corporate": {
+  "unsplash_id": "1577962917302-cd874c4e31d2"
  },
- "wall-03": {
-  "alt": "A woman in a red bridal outfit with gold jewelry and henna",
-  "unsplash": "https://unsplash.com/photos/ohENjR9w0bk"
+ "ind-gyms": {
+  "unsplash_id": "1775993719568-290840203239"
  },
- "wall-04": {
-  "alt": "A smiling woman in traditional indian jewelry",
-  "unsplash": "https://unsplash.com/photos/KxHcyNOIO_M"
+ "ind-jewellers": {
+  "unsplash_id": "1758995115857-2de1eb6283d0"
  },
- "wall-05": {
-  "alt": "lit candles on a floor",
-  "unsplash": "https://unsplash.com/photos/bfG864ZO05w"
+ "ind-cafes": {
+  "unsplash_id": "1751956066306-c5684cbcf385"
  },
- "wall-06": {
-  "alt": "a couple of men standing next to a table filled with food",
-  "unsplash": "https://unsplash.com/photos/wNJYDrEjEoE"
+ "ind-funzones": {
+  "unsplash_id": "1763819527452-f01bfb155013"
  },
- "wall-07": {
-  "alt": "variety of cuisines",
-  "unsplash": "https://unsplash.com/photos/diFM5ohltS4"
- },
- "wall-08": {
-  "alt": "a brick oven with fire burning inside of it",
-  "unsplash": "https://unsplash.com/photos/GnXQ0x-abPE"
- },
- "wall-09": {
-  "alt": "A bride and groom in the woods",
-  "unsplash": "https://unsplash.com/photos/SHFOaVaVe2A"
- },
- "wall-10": {
-  "alt": "a man standing in front of a table filled with food",
-  "unsplash": "https://unsplash.com/photos/RA3o8fJl9UE"
- },
- "wall-11": {
-  "alt": "people walking on street at night",
-  "unsplash": "https://unsplash.com/photos/NAjYWkVPwnc"
- },
- "wall-12": {
-  "alt": "woman in red and gold sari",
-  "unsplash": "https://unsplash.com/photos/zW7hVlt6Oa0"
- },
- "wall-13": {
-  "alt": "brightly lit room",
-  "unsplash": "https://unsplash.com/photos/YfMfcvvVdTk"
- },
- "wall-14": {
-  "alt": "highway",
-  "unsplash": "https://unsplash.com/photos/z_CHJOAkLFQ"
- },
- "wall-15": {
-  "alt": "Street vendor selling snacks with large container of food",
-  "unsplash": "https://unsplash.com/photos/KPC-IA1-ZaA"
- },
- "wall-16": {
-  "alt": "A woman in red bridal attire with gold jewelry",
-  "unsplash": "https://unsplash.com/photos/VPwSJhu5uhs"
- },
- "wall-17": {
-  "alt": "Crowded marketplace at night",
-  "unsplash": "https://unsplash.com/photos/yjkLwvJKjWo"
- },
- "svc-reels": {
-  "alt": "a man is pouring something into a bowl",
-  "unsplash": "https://unsplash.com/photos/SH7rO6Fz5KE"
- },
- "svc-films": {
-  "alt": "a group of people cooking in a kitchen",
-  "unsplash": "https://unsplash.com/photos/JZg6JVZW0DE"
- },
- "svc-photo": {
-  "alt": "A street food vendor prepares food at night",
-  "unsplash": "https://unsplash.com/photos/C0e8o1UHAEo"
- },
- "svc-makeover": {
-  "alt": "a restaurant with green cushions",
-  "unsplash": "https://unsplash.com/photos/B_4SL5mN1OA"
- },
- "ind-food": {
-  "alt": "people walking down a street at night",
-  "unsplash": "https://unsplash.com/photos/h7WQED4HcNw"
- },
- "ind-street": {
-  "alt": "A man in an orange turban grilling corn on charcoal",
-  "unsplash": "https://unsplash.com/photos/AdKTQA09M7E"
- },
- "ind-wedding": {
-  "alt": "A bride and groom posing",
-  "unsplash": "https://unsplash.com/photos/d9RsO9BHFVQ"
- },
- "ind-jewel": {
-  "alt": "gold and purple beaded necklace",
-  "unsplash": "https://unsplash.com/photos/G3Hrl6WzQYQ"
- },
- "ind-hotel": {
-  "alt": "A couple performing a wedding ritual under a floral canopy",
-  "unsplash": "https://unsplash.com/photos/BEdxXAiRfRM"
- },
- "ind-festival": {
-  "alt": "Lit clay oil lamps on a decorative tray with flowers",
-  "unsplash": "https://unsplash.com/photos/xisPXJqwQkA"
+ "ind-events": {
+  "unsplash_id": "1760080839536-1936f4ec2c23"
  },
  "contact": {
   "alt": "man in white chef uniform cooking",

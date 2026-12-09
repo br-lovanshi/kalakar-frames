@@ -2,7 +2,7 @@
 title: "Nexus mall in colour"
 client: ""
 location: "Ahmedabad"
-category: "City & travel"
+category: "Fun zones & retail"
 type: "personal"
 year: 2026
 summary: "Same mall you walk through every week. We only changed where we stood."

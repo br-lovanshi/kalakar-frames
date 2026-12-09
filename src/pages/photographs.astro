@@ -12,9 +12,9 @@ const mixed = [];
 for (let i = 0; mixed.length < photos.length; i++) groups.forEach((g) => g[i] && mixed.push(g[i]));
 const projects = groups.map((g) => g[0].data.project);
 const full = await Promise.all(mixed.map((p) => getImage({ src: p.data.image, width: 1600, format: "webp", quality: 82 })));
-const jsonld = [{ "@context": "https://schema.org", "@type": "ImageGallery", name: "Kalakar Frames photographs", about: "Food, café, hotel and city photography in Ahmedabad" }];
+const jsonld = [{ "@context": "https://schema.org", "@type": "ImageGallery", name: "Kalakar Frames photographs", about: "Event, hotel, brand and city photography in Ahmedabad" }];
 ---
-<Base title="Photographs" description="Food, café, hotel, event and night-city photography by Kalakar Frames in Ahmedabad. Real places, natural light, colour graded." jsonld={jsonld}>
+<Base title="Photographs" description="Event, hotel, brand and city photography by Kalakar Frames, filmmaker in Ahmedabad. Real places, real people, colour graded." jsonld={jsonld}>
   <section class="wrap page-hero">
     <p class="eyebrow" data-reveal>Photographs</p>
     <h1 class="split">Frames we <span class="accent">kept.</span></h1>

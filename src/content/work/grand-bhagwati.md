@@ -2,12 +2,12 @@
 title: "The Grand Bhagwati"
 client: "The Grand Bhagwati"
 location: "SG Highway, Ahmedabad"
-category: "Hospitality"
+category: "Hotels"
 type: "concept"
 year: 2026
 summary: "Lobby light, PERQ, Cafe Piano and long tables. A hotel walk-through shot like a film."
 cover: "../photos/grand-bhagwati-01-colour-ceiling.jpg"
-featured: false
+featured: true
 order: 4
 ---
 Lobby light, PERQ, Cafe Piano and long tables. A hotel walk-through shot like a film.

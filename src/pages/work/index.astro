@@ -8,7 +8,7 @@ const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.
 const cats = [...new Set(work.map((w) => w.data.category))];
 const label = { client: "Client project", sample: "Sample shoot", concept: "Concept", personal: "Personal project" } as const;
 ---
-<Base title="Work" description="Projects by Kalakar Frames: reels, brand films and photo stories for cafés, restaurants, hotels, fun zones and events in Ahmedabad.">
+<Base title="Work" description="Projects by Kalakar Frames: brand films, event films, reels and photographs for hotels, brands, fun zones and live events in Ahmedabad.">
   <section class="wrap page-hero">
     <p class="eyebrow" data-reveal>Work</p>
     <h1 class="split">Every place has a <span class="accent">story.</span></h1>

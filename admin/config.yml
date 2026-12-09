@@ -1,0 +1,132 @@
+# Kalakar Frames content manager (Sveltia CMS, Decap-compatible).
+# Open https://<username>.github.io/admin, sign in with a GitHub token, add or edit, press Publish.
+# Every Publish is a commit; GitHub Actions rebuilds the site in about 2 minutes.
+backend:
+  name: github
+  repo: br-lovanshi/kalakar-frames
+  branch: main
+  commit_messages:
+    create: "Add {{collection}}: {{slug}}"
+    update: "Update {{collection}}: {{slug}}"
+    delete: "Remove {{collection}}: {{slug}}"
+
+site_url: https://br-lovanshi.github.io/kalakar-frames
+logo_url: /kalakar-frames/logo.svg
+media_folder: public/media/uploads
+public_folder: /media/uploads
+
+collections:
+  - name: photos
+    label: Photographs
+    label_singular: Photo
+    folder: src/content/photos
+    create: true
+    slug: "{{project}}-{{title}}"
+    media_folder: ""
+    public_folder: ""
+    summary: "{{title}} · {{project}}"
+    sortable_fields: [order, title, project]
+    view_groups: [{ label: Project, field: project }]
+    fields:
+      - { name: image, label: Photo, widget: image, hint: "JPG or WebP, around 1600 px on the long side is perfect. The site makes smaller sizes automatically." }
+      - { name: title, label: Title, widget: string }
+      - { name: alt, label: "Description (for Google and screen readers)", widget: string, hint: "Say what is in the photo and where, e.g. 'Chocolate waffle being folded, Sweet Scoop, Vastrapur'." }
+      - { name: project, label: Project, widget: relation, collection: work, value_field: "{{slug}}", search_fields: [title], display_fields: [title] }
+      - { name: tags, label: Tags, widget: list, required: false, default: [] }
+      - { name: featured, label: "Show on home page", widget: boolean, default: false }
+      - { name: order, label: Order, widget: number, value_type: int, default: 100 }
+
+  - name: reels
+    label: Reels
+    label_singular: Reel
+    folder: src/content/reels
+    create: true
+    slug: "{{title}}"
+    media_folder: ""
+    public_folder: ""
+    summary: "{{title}} · {{category}}"
+    sortable_fields: [order, title, category]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: video
+        label: "Video file (MP4, under 15 MB)"
+        widget: file
+        required: false
+        media_folder: /public/media/clips
+        public_folder: /media/clips
+        hint: "Export 720p H.264. For long films use the YouTube / Instagram link below instead."
+      - { name: link, label: "Or a YouTube / Instagram link", widget: string, required: false }
+      - { name: poster, label: "Cover image (9:16)", widget: image }
+      - { name: category, label: Category, widget: select, options: [Food, Brand, Hospitality, Events, Behind the scenes, Photography] }
+      - { name: project, label: Project, widget: relation, collection: work, value_field: "{{slug}}", search_fields: [title], display_fields: [title], required: false }
+      - { name: duration, label: "Length (seconds)", widget: number, value_type: float, required: false }
+      - { name: credit, label: "Music credit", widget: string, required: false, hint: "Needed for CC BY music, e.g. 'Music: Kevin MacLeod (incompetech.com), CC BY 4.0'." }
+      - { name: featured, label: "Show on home page", widget: boolean, default: false }
+      - { name: order, label: Order, widget: number, value_type: int, default: 100 }
+
+  - name: work
+    label: Work
+    label_singular: Project
+    folder: src/content/work
+    create: true
+    slug: "{{title}}"
+    media_folder: ""
+    public_folder: ""
+    summary: "{{title}} · {{type}}"
+    sortable_fields: [order, title, year]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: client, label: "Client name", widget: string, required: false }
+      - { name: location, label: Location, widget: string, default: "Ahmedabad" }
+      - { name: category, label: Category, widget: select, options: ["Food & cafés", Hospitality, "Play & retail", Events, "City & travel", Brands] }
+      - name: type
+        label: "Project type (shown on the site)"
+        widget: select
+        options:
+          - { label: "Client project (paid)", value: client }
+          - { label: "Sample shoot (free)", value: sample }
+          - { label: "Concept (not a client)", value: concept }
+          - { label: "Personal project", value: personal }
+      - { name: year, label: Year, widget: number, value_type: int, default: 2026 }
+      - { name: summary, label: "One-line summary", widget: text }
+      - { name: cover, label: "Cover image", widget: image }
+      - { name: youtube, label: "YouTube film link", widget: string, required: false }
+      - { name: featured, label: "Show on home page", widget: boolean, default: false }
+      - { name: order, label: Order, widget: number, value_type: int, default: 100 }
+      - { name: body, label: "Story", widget: markdown }
+
+  - name: resources
+    label: "For photographers"
+    label_singular: Resource
+    folder: src/content/resources
+    create: true
+    slug: "{{title}}"
+    media_folder: ""
+    public_folder: ""
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: kind, label: Type, widget: select, options: [LUT, Preset, Raw footage, Guide, Template] }
+      - { name: summary, label: Description, widget: text }
+      - { name: cover, label: "Cover image", widget: image, required: false }
+      - { name: access, label: Access, widget: select, options: [{ label: "Free download", value: free }, { label: "Request access (WhatsApp)", value: request }], default: request }
+      - { name: link, label: "Download link (Google Drive, share as 'Anyone with the link')", widget: string, required: false }
+      - { name: size, label: "Size / format", widget: string, required: false }
+      - { name: order, label: Order, widget: number, value_type: int, default: 100 }
+
+  - name: settings
+    label: Site settings
+    files:
+      - name: settings
+        label: "Contact & hero text"
+        file: src/data/settings.json
+        fields:
+          - { name: name, label: "Studio name", widget: string }
+          - { name: tagline, label: "Hero headline", widget: string }
+          - { name: intro, label: "Intro text", widget: text }
+          - { name: whatsapp, label: "WhatsApp number (country code, no +)", widget: string }
+          - { name: phone, label: "Phone", widget: string }
+          - { name: email, label: "Email", widget: string }
+          - { name: instagram, label: "Instagram URL", widget: string }
+          - { name: address, label: "Address", widget: string }
+          - { name: areas, label: "Areas served", widget: string }
+          - { name: cta, label: "Call to action", widget: string }
